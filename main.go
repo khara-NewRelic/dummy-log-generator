@@ -46,7 +46,7 @@ func formatPeriodicLine(rng *rand.Rand, seq int, waited time.Duration) string {
 	msg := randomString(rng, 30, 64) // 30〜64文字の文字列を生成
 
 	raw := fmt.Sprintf(
-		"ts=%s seq=%d event=periodic waited=%.2fs stringmessage=%s",
+		"%s seq=%d event=periodic waited=%.2fs stringmessage=%s",
 		now,
 		seq,
 		waited.Seconds(),
@@ -59,7 +59,7 @@ func formatPeriodicLine(rng *rand.Rand, seq int, waited time.Duration) string {
 func formatStopLine(seq int) string {
 	now := time.Now().Format(time.RFC3339)
 	raw := fmt.Sprintf(
-		"ts=%s seq=%d event=stopped reason=SIGINT",
+		"%s seq=%d event=stopped reason=SIGINT",
 		now,
 		seq,
 	)
