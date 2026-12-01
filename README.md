@@ -11,6 +11,8 @@ New RelicのInfrastructureエージェントを用いて、ログの転送を行
 
 ## ツールを利用するための事前準備と実行例
 ### Ubuntu26.04の例
+
+```sh
 sudo apt update
 sudo apt install -y golang
 
@@ -19,4 +21,4 @@ cd dummy-log-generator
 
 go build main.go
 ./main ./test.log
-
+```
