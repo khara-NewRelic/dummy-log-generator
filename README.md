@@ -30,18 +30,17 @@ sudo vi /etc/newrelic-infra/logging.d/logging.yml
 ```
 
 以下を追加する
+```
   - name: logging-test.log
     file: /home/ubuntu/test.log
-
+```
 
 このログ生成ツールを起動させている状況で、どのようなログがNew Relic上に転送されるかを確認する
 表示されているログを選択し、右からログを構造化した詳細を確認する
-```
 - message属性の表示はどうなっているか？
 - filePath属性の表示はどうなっているか？
 - logtype属性は存在しているか？
 - my.hoge属性は存在しているか？
-```
 
 再度、以下を実施し、
 ```sh
