@@ -22,3 +22,35 @@ cd dummy-log-generator
 go build main.go
 ./main ./test.log
 ```
+### New Relic Infrastructureエージェント側の設定
+New Relicプラットフォームにログインし、Guided Installを実行する
+
+sudo vi /etc/newrelic-infra/logging.d/logging.yml
+
+以下を追加する
+  - name: logging-test.log
+    file: /home/ubuntu/test.log
+
+
+このログ生成ツールを起動させている状況で、どのようなログがNew Relic上に転送されるかを確認する
+表示されているログを選択し、右からログを構造化した詳細を確認する
+- message属性の表示はどうなっているか？
+- filePath属性の表示はどうなっているか？
+- logtype属性は存在しているか？
+- my.hoge属性は存在しているか？
+
+再度、以下を実施し、
+sudo vi /etc/newrelic-infra/logging.d/logging.yml
+
+以下を追加する
+  - name: logging-test.log
+    file: /home/ubuntu/test.log
+    attributes:
+        logtype: test.log
+        my.hoge: testing1
+        my.gonyo: testing2
+
+- logtype属性は存在していますか？どんな値が設定されているか？
+- my.hoge属性は存在しているか？どんな値が設定されているか？
+- my.gonyo属性は存在してるか？どんな値が設定されているか？
+
