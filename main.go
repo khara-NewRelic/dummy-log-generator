@@ -25,14 +25,32 @@ func formatSingleRecordLine(raw string) string {
 	return cleaned + "\n"
 }
 
+// 指定した長さの文字列を生成するための処理 formatPeriodicLine()関数内で呼び出しを想定
+const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+func randomString(rng *rand.Rand, minLen, maxLen int) string {
+	length := rng.Intn(maxLen-minLen+1) + minLen
+	var b strings.Builder
+	b.Grow(length)
+
+	for i := 0; i < length; i++ {
+		idx := rng.Intn(len(charset))
+		b.WriteByte(charset[idx])
+	}
+	return b.String()
+}
+
 // 定期追記用のフォーマット（実験用に要素を詰め込んだ例）
-func formatPeriodicLine(seq int, waited time.Duration) string {
+func formatPeriodicLine(rng *rand.Rand, seq int, waited time.Duration) string {
 	now := time.Now().Format(time.RFC3339)
+	msg := randomString(rng, 30, 64) // 30〜64文字の文字列を生成
+
 	raw := fmt.Sprintf(
-		"ts=%s seq=%d event=periodic waited=%.2fs mode=append-test",
+		"ts=%s seq=%d event=periodic waited=%.2fs stringmessage=%s",
 		now,
 		seq,
 		waited.Seconds(),
+		msg,
 	)
 	return formatSingleRecordLine(raw)
 }
@@ -54,14 +72,13 @@ func appendLineNonExclusive(path string, line string) error {
 	if err != nil {
 		return fmt.Errorf("ファイルオープン失敗: %w", err)
 	}
-	defer func() {
-		if cerr := f.Close(); cerr != nil && err == nil {
-			err = fmt.Errorf("クローズ失敗: %w", cerr)
-		}
-	}()
 
 	if _, err := f.WriteString(line); err != nil {
+		_ = f.Close()
 		return fmt.Errorf("書き込み失敗: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("クローズ失敗: %w", err)
 	}
 	return nil
 }
@@ -114,7 +131,7 @@ func main() {
 
 	// 初回出力
 	seq++
-	if err := appendLineNonExclusive(outPath, formatPeriodicLine(seq, initialWait)); err != nil {
+	if err := appendLineNonExclusive(outPath, formatPeriodicLine(rng, seq, initialWait)); err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
 	}
@@ -138,7 +155,7 @@ func main() {
 		}
 
 		seq++
-		if err := appendLineNonExclusive(outPath, formatPeriodicLine(seq, waitDur)); err != nil {
+		if err := appendLineNonExclusive(outPath, formatPeriodicLine(rng, seq, waitDur)); err != nil {
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 			os.Exit(1)
 		}
