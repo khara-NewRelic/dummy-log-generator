@@ -25,6 +25,8 @@ go build main.go
 ### New Relic Infrastructureエージェント側の設定
 New Relicプラットフォームにログインし、Guided Installを実行する
 
+ログ転送の設定を行う
+
 ```sh
 sudo vi /etc/newrelic-infra/logging.d/logging.yml
 ```
@@ -32,7 +34,7 @@ sudo vi /etc/newrelic-infra/logging.d/logging.yml
 以下を追加する
 ```
   - name: logging-test.log
-    file: /home/ubuntu/test.log
+    file: (ファイルを配置したディレクトリのフルパス)/test.log
 ```
 
 このログ生成ツールを起動させている状況で、どのようなログがNew Relic上に転送されるかを確認する
@@ -50,7 +52,7 @@ sudo vi /etc/newrelic-infra/logging.d/logging.yml
 以下を追加する
 ```
   - name: logging-test.log
-    file: /home/ubuntu/test.log
+    file: (ファイルを配置したディレクトリのフルパス)/test.log
     attributes:
         logtype: test.log
         my.hoge: testing1
@@ -61,3 +63,13 @@ sudo vi /etc/newrelic-infra/logging.d/logging.yml
 - my.hoge属性は存在しているか？どんな値が設定されているか？
 - my.gonyo属性は存在してるか？どんな値が設定されているか？
 
+## 転送したログを元にパースする設定を行う
+以下のステップでツールのログに対してパース設定を自動で行う
+
+1. New Relicプラットフォームにログインする
+2. ログ転送を行ったHostエンティティに移動する
+3. HostエンティティのLogsメニューに移動する
+4. 表示されるログの一覧からツールで生成したログをみつけクリックする
+5. 右側からログの属性内容を表示したUIがスライドしてくるので、その中からmessage属性をクリックする
+6. クリックするとポップアップメニューが表示されるので、Create Ingest time parsing ruleを選択する
+7. パースルールを指定するUIが表示され、自動で解析した結果が反映されていることを確認し、ルール名を指定後、右下のSave ruleボタンをクリックする
